@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inspecta
+      POSTGRES_USER: inspecta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inspecta_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inspecta -d inspecta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://inspecta:${POSTGRES_PASSWORD:-inspecta_dev_password}@db:5432/inspecta
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: 7d
+      SEED_NAME: ${SEED_NAME:-Henry Menendez}
+      SEED_STUDENT_ID: ${SEED_STUDENT_ID:-202302200}
+      SEED_EMAIL: ${SEED_EMAIL:-henry@inspecta.app}
+      SEED_PASSWORD: ${SEED_PASSWORD:?Set SEED_PASSWORD in .env}
+      SEED_PHONE: ${SEED_PHONE:-5555-2200}
+      SEED_ROLE: ${SEED_ROLE:-Inspector de campo}
+      SEED_ZONE: ${SEED_ZONE:-Guatemala}
+      UPLOAD_DIR: /app/uploads
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads_data:/app/uploads
+volumes:
+  postgres_data:
+  uploads_data:
