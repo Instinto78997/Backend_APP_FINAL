@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: inspecta
       POSTGRES_USER: inspecta
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inspecta_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +22,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgres://inspecta:${POSTGRES_PASSWORD:-inspecta_dev_password}@db:5432/inspecta
+      DATABASE_URL: postgres://inspecta:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/inspecta
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRES_IN: 7d
       SEED_NAME: ${SEED_NAME:-Henry Menendez}
@@ -36,7 +36,7 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-*}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - uploads_data:/app/uploads
 volumes:
