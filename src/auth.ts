@@ -1,0 +1,4 @@
+﻿import type {NextFunction,Response} from 'express';import jwt, {type SignOptions} from 'jsonwebtoken';import type {AuthRequest,TokenUser} from './types.js';
+const secret=()=>{const s=process.env.JWT_SECRET;if(!s||s.length<32)throw new Error('JWT_SECRET must contain at least 32 characters');return s};
+export function signToken(user:TokenUser){return jwt.sign({email:user.email},secret(),{subject:String(user.id),expiresIn:(process.env.JWT_EXPIRES_IN||'7d') as SignOptions['expiresIn']})}
+export function requireAuth(req:AuthRequest,res:Response,next:NextFunction){const h=req.header('authorization');if(!h?.startsWith('Bearer ')){res.status(401).json({message:'Token requerido'});return}try{const payload=jwt.verify(h.slice(7),secret());if(typeof payload==='string'||!payload.sub)throw new Error('invalid token');req.user={id:Number(payload.sub),email:String(payload.email||'')};next()}catch{res.status(401).json({message:'Token inválido o vencido'})}}

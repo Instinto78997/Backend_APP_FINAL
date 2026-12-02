@@ -1,0 +1,6 @@
+import 'dotenv/config';import express from 'express';import cors from 'cors';import helmet from 'helmet';import path from 'node:path';import fs from 'node:fs';import {fileURLToPath} from 'node:url';import {pool} from './db.js';import {initDb} from './db/init.js';import {apiRouter} from './routes.js';
+const app=express();const port=Number(process.env.PORT||3000);const uploadRoot=path.resolve(process.env.UPLOAD_DIR||'./uploads');fs.mkdirSync(uploadRoot,{recursive:true});
+app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));app.use(cors({origin:process.env.CORS_ORIGIN||'*'}));app.use(express.json({limit:'2mb'}));app.use('/uploads',express.static(uploadRoot,{maxAge:'7d'}));
+app.get('/health',async(_req,res)=>{try{await pool.query('SELECT 1');res.json({status:'ok',database:'connected'})}catch{res.status(503).json({status:'error',database:'unavailable'})}});
+app.use('/api',apiRouter);app.use((err:any,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(err);res.status(err.status||500).json({message:err.status?err.message:'Error interno del servidor'})});
+const start=async()=>{await initDb();app.listen(port,'0.0.0.0',()=>console.log('Inspecta API listening on '+port))};start().catch(e=>{console.error('Startup failed',e);process.exit(1)});
